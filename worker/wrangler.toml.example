@@ -4,14 +4,23 @@ main = "src/index.ts"
 compatibility_date = "2026-11-26"
 workers_dev = true
 
+# Serve the PWA and the API from a single origin. Static files live in ../web;
+# /api/* is handled by the Worker code first.
+[assets]
+directory = "../web"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
 [[d1_databases]]
 binding = "DB"
 database_name = "1ly-meta"
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
 
-[[r2_buckets]]
-binding = "MEDIA"
-bucket_name = "1ly-media"
+# R2 is deferred to Phase 5 (file sending). Enable R2 in the Cloudflare
+# dashboard first, then uncomment this block.
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "1ly-media"
 
 [[durable_objects.bindings]]
 name = "ROOMS"
@@ -22,5 +31,5 @@ tag = "v1"
 new_sqlite_classes = ["ChatRoom"]
 
 [vars]
-APP_ORIGIN = "http://localhost:8080"
+APP_ORIGIN = "*"
 MAX_MESSAGE_BYTES = "4096"

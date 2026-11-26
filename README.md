@@ -1,6 +1,8 @@
 # 1.ly — نظام اتصالات مجاني مفتوح المصدر
 
-> **الحالة الحالية:** البنية التحتية الأولية (scaffolding). الكود لا يعمل في الإنتاج بعد.
+> **الحالة الحالية:** النسخة الأولى منشورة وتعمل على https://1ly-edge.safealigoog.workers.dev
+> (نص + WebSocket + إيصالات؛ المكالمات والملفات والتشفير طرفًا بطرف في مراحل لاحقة).
+> تفاصيل النشر في [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 >
 > **الرخصة:** MPL-2.0 — موجودة في [`LICENSE`](LICENSE). لا تغيّرها دون موافقة صاحب المستودع.
 
@@ -78,9 +80,11 @@ python -m http.server 8080
 
 # 2) الـ Worker
 cd worker
-cp wrangler.toml.example wrangler.toml
+cp wrangler.toml.example wrangler.toml   # ضع معرّف D1 الحقيقي
 npm install
 npx wrangler dev
+
+# النشر: npx wrangler deploy   (راجع docs/DEPLOYMENT.md)
 
 # 3) Synapse (اختياري في المرحلة 6)
 cd infra/matrix

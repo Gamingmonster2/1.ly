@@ -6,6 +6,7 @@ const $ = (id) => document.getElementById(id);
 const edge = (window.EDGE_ORIGIN || "http://localhost:8787").replace(/\/$/, "");
 
 let socket = null;
+const sentIds = new Set();
 let state = {
   userId: localStorage.getItem("1ly.userId") || "",
   peerId: localStorage.getItem("1ly.peerId") || "",
@@ -25,6 +26,7 @@ function escapeHtml(value) {
 }
 
 function appendMessage(message, mine = false) {
+  $("messages").querySelector(".bubble.system.empty")?.remove();
   const wrap = document.createElement("div");
   wrap.className = `bubble${mine ? " mine" : ""}`;
   const who = mine ? "أنت" : escapeHtml(message.sender || "الطرف الآخر");
@@ -34,9 +36,9 @@ function appendMessage(message, mine = false) {
   $("messages").scrollTop = $("messages").scrollHeight;
 }
 
-function appendSystem(text) {
+function appendSystem(text, kind = "") {
   const el = document.createElement("div");
-  el.className = "bubble system";
+  el.className = `bubble system ${kind}`.trim();
   el.textContent = text;
   $("messages").appendChild(el);
 }
@@ -73,7 +75,7 @@ async function loadHistory() {
     const data = await res.json();
     $("messages").innerHTML = "";
     for (const message of data.messages || []) appendMessage(message, message.sender === state.userId);
-    if (!data.messages?.length) appendSystem("لا توجد رسائل سابقة. أرسل أول رسالة.");
+    if (!data.messages?.length) appendSystem("لا توجد رسائل سابقة. أرسل أول رسالة.", "empty");
   } catch {
     appendSystem("تعذّر تحميل السجل؛ ستبقى الرسائل الجديدة ظاهرة.");
   }
@@ -99,7 +101,13 @@ function connect() {
       return;
     }
     if (frame.type === "message") {
+      // The hub echoes to every socket, including the sender. Skip our own
+      // optimistic copy so a message is never rendered twice.
+      if (frame.id && sentIds.has(frame.id)) return;
       appendMessage(frame, frame.sender === state.userId);
+      if (frame.sender !== state.userId && socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({ type: "read", id: frame.id, by: state.userId }));
+      }
       return;
     }
     if (frame.type === "read") appendSystem(`تمت قراءة الرسالة ${frame.id}`);
@@ -153,8 +161,10 @@ $("send-form").addEventListener("submit", (event) => {
   const input = $("message-input");
   const value = input.value.trim();
   if (!value || !socket || socket.readyState !== WebSocket.OPEN) return;
-  socket.send(JSON.stringify({ type: "message", roomId: state.roomId, sender: state.userId, body: value }));
-  appendMessage({ body: value, sender: state.userId, ts: Date.now() }, true);
+  const id = crypto.randomUUID();
+  sentIds.add(id);
+  socket.send(JSON.stringify({ type: "message", id, roomId: state.roomId, sender: state.userId, body: value }));
+  appendMessage({ id, body: value, sender: state.userId, ts: Date.now() }, true);
   input.value = "";
 });
 
