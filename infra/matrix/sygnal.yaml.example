@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MPL-2.0
+# Copy to ./sygnal/sygnal.yaml and fill real FCM credentials.
+# The app key below must match the push app id registered by the client.
+
+apps:
+  com.example.1ly.android:
+    type: gcm
+    api_key: "REPLACE_WITH_FCM_SERVER_KEY"
+    app_id: "com.example.1ly"
+
+  com.example.1ly.web:
+    type: gcm
+    api_key: "REPLACE_WITH_FCM_SERVER_KEY"
+    app_id: "com.example.1ly.web"

@@ -1,0 +1,144 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+   If a copy of the MPL was not distributed with this file, You can obtain one at
+   https://mozilla.org/MPL/2.0/. SPDX-License-Identifier: MPL-2.0 */
+
+:root {
+  --bg: #f3f6f5;
+  --card: #ffffff;
+  --ink: #14312c;
+  --muted: #5d766f;
+  --accent: #0b7a6b;
+  --accent-soft: #e0f2ee;
+  --line: #d5e2de;
+  --danger: #b3261e;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand small { display: block; opacity: .85; font-size: 12px; }
+
+.pill {
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  background: rgba(255,255,255,.18);
+  white-space: nowrap;
+}
+.pill-muted { background: var(--accent-soft); color: var(--accent); }
+.pill.bad { background: #fde7e5; color: var(--danger); }
+.pill.good { background: #dcf5e9; color: #12633f; }
+
+main {
+  max-width: 760px;
+  margin: 18px auto;
+  padding: 0 14px 40px;
+  display: grid;
+  gap: 16px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: 0 2px 12px rgba(11,122,107,.06);
+}
+.card.small { padding: 14px 18px; }
+.card h1 { margin: 0 0 6px; font-size: 20px; }
+.card h2 { margin: 0 0 8px; font-size: 16px; }
+.hint { color: var(--muted); font-size: 13px; margin: 6px 0 14px; }
+.error { color: var(--danger); font-size: 13px; min-height: 20px; }
+
+form { display: grid; gap: 12px; }
+label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+
+input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  background: #fff;
+}
+input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 16px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:disabled { background: #a9c4bd; cursor: not-allowed; }
+
+.hidden { display: none; }
+
+.chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.chat-head small { color: var(--muted); }
+
+.messages {
+  height: min(55vh, 460px);
+  overflow-y: auto;
+  padding: 14px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bubble {
+  max-width: 78%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #eef3f1;
+  align-self: flex-start;
+}
+.bubble.mine { background: var(--accent-soft); align-self: flex-end; }
+.bubble .meta { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.bubble.system { background: transparent; color: var(--muted); font-size: 12px; align-self: center; }
+
+.composer { grid-template-columns: 1fr auto; align-items: center; margin-top: 8px; }
+
+.features { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.features li {
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #eef1f0;
+  color: var(--muted);
+}
+.features li.on { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+
+@media (max-width: 520px) {
+  .topbar { padding: 10px 12px; }
+  .card { padding: 14px; }
+  .bubble { max-width: 88%; }
+}

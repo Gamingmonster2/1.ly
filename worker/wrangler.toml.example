@@ -1,0 +1,26 @@
+# Copy to wrangler.toml and fill in real IDs. wrangler.toml is gitignored.
+name = "1ly-edge"
+main = "src/index.ts"
+compatibility_date = "2026-11-26"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "1ly-meta"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "1ly-media"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "ChatRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ChatRoom"]
+
+[vars]
+APP_ORIGIN = "http://localhost:8080"
+MAX_MESSAGE_BYTES = "4096"

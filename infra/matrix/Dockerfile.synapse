@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: MPL-2.0
+FROM matrixdotorg/synapse:latest
+
+# Lets Synapse store media in Cloudflare R2 via the S3-compatible API.
+RUN pip install --no-cache-dir synapse-s3-storage-provider

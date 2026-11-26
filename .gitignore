@@ -1,0 +1,37 @@
+# dependencies
+node_modules/
+vendor/
+
+# local secrets / generated config
+.env
+.env.*
+!.env.example
+wrangler.toml
+!.wrangler.toml.example
+
+# build output
+dist/
+build/
+.out/
+*.tsbuildinfo
+
+# cloudflare local state
+.wrangler/
+
+# logs
+*.log
+npm-debug.log*
+
+# ed editors / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# local matrix data
+infra/matrix/synapse/
+infra/matrix/sygnal/
+infra/matrix/postgres-data/
+
+# test coverage
+coverage/

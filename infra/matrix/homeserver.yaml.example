@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: MPL-2.0
+# Example only. Copy to ./synapse/homeserver.yaml after `synapse generate`
+# and replace every REPLACE_* value. Keep real secrets out of Git.
+
+server_name: "matrix.example.com"
+public_baseurl: https://matrix.example.com/
+
+pidfile: /data/homeserver.pid
+log_config: "/data/log.config"
+media_store_path: /data/media_store
+
+listeners:
+  - port: 8008
+    tls: false
+    type: http
+    x_forwarded: true
+    bind_addresses: ["0.0.0.0"]
+    resources:
+      - names: [client, federation]
+        compress: false
+
+database:
+  name: psycopg2
+  args:
+    user: synapse
+    password: REPLACE_WITH_DB_PASSWORD
+    database: synapse
+    host: postgres
+    cp_min: 5
+    cp_max: 10
+
+enable_registration: false
+registration_enabled: false
+supports_guest_access: false
+allow_public_rooms_over_federation: false
+
+# Cloudflare Realtime TURN is added in Phase 4/6. Credentials should be
+# short-lived and issued by the Worker, not hard-coded here.
+turn_uris:
+  - "turn:turn.cloudflare.com?transport=udp"
+  - "turn:turn.cloudflare.com?transport=tcp"
+turn_user_lifetime: 86400000
+
+# Store media in the same R2 bucket used by the Worker (S3-compatible API).
+media_storage_providers:
+  - module: s3_storage_provider.S3StorageProviderBackend
+    store_local: true
+    store_remote: true
+    store_synchronous: true
+    config:
+      bucket: 1ly-media
+      endpoint_url: https://ACCOUNT_ID.r2.cloudflarestorage.com
+      access_key_id: REPLACE_WITH_R2_ACCESS_KEY
+      secret_access_key: REPLACE_WITH_R2_SECRET
+      region_name: auto
+
+# Phase 6: map Firebase identities to Matrix accounts via JWT/OIDC login,
+# or mint a Matrix token from the Worker's admin endpoint. Do not duplicate passwords.

@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${SYNAPSE_DB_NAME:-synapse}
+      POSTGRES_USER: ${SYNAPSE_DB_USER:-synapse}
+      POSTGRES_PASSWORD: ${SYNAPSE_DB_PASSWORD:?set SYNAPSE_DB_PASSWORD in .env}
+    volumes:
+      - ./postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SYNAPSE_DB_USER:-synapse}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  synapse:
+    build:
+      context: .
+      dockerfile: Dockerfile.synapse
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SYNAPSE_SERVER_NAME: ${SYNAPSE_SERVER_NAME:?set SYNAPSE_SERVER_NAME in .env}
+      SYNAPSE_REPORT_STATS: "no"
+    volumes:
+      - ./synapse:/data
+    ports:
+      - "127.0.0.1:8008:8008"
+
+  sygnal:
+    image: matrixdotorg/sygnal:latest
+    restart: unless-stopped
+    volumes:
+      - ./sygnal:/data
+    ports:
+      - "127.0.0.1:5000:5000"

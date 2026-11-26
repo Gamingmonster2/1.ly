@@ -1,0 +1,6 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="1.ly">
+  <rect width="512" height="512" rx="112" fill="#0b7a6b"/>
+  <circle cx="388" cy="356" r="34" fill="#ffd166"/>
+  <text x="256" y="318" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="220" font-weight="700" fill="#ffffff">1.ly</text>
+</svg>

@@ -1,0 +1,20 @@
+{
+  "name": "1.ly — محادثات مجانية",
+  "short_name": "1.ly",
+  "description": "نظام اتصالات مجاني مفتوح المصدر — المرحلة الأولى",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f5",
+  "theme_color": "#0b7a6b",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
