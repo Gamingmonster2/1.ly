@@ -3,7 +3,7 @@
    https://mozilla.org/MPL/2.0/. SPDX-License-Identifier: MPL-2.0 */
 
 import { ChatRoom } from "./ChatRoom";
-import { json, preflight, safeRoomId } from "./http";
+import { json, normalizeId, preflight, safeRoomId } from "./http";
 import type { Env } from "./types";
 
 export { ChatRoom };
@@ -26,6 +26,17 @@ function text(value: unknown, max = 128): string | null {
 
 function roomStub(env: Env, roomId: string): DurableObjectStub {
   return env.ROOMS.get(env.ROOMS.idFromName(roomId));
+}
+
+/** URL.pathname is percent-encoded, so decode before validating a Unicode ID. */
+function roomIdFromPath(raw: string): string | null {
+  let decoded = raw;
+  try {
+    decoded = decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+  return safeRoomId(decoded);
 }
 
 export default {
@@ -61,8 +72,8 @@ export default {
 
     if (url.pathname === "/api/rooms" && request.method === "POST") {
       const input = await body(request);
-      const userId = safeRoomId(text(input.userId) ?? "");
-      const peerId = safeRoomId(text(input.peerId) ?? "");
+      const userId = normalizeId(text(input.userId) ?? "");
+      const peerId = normalizeId(text(input.peerId) ?? "");
       const kind = input.kind === "group" ? "group" : "direct";
 
       if (!userId) return json({ error: "invalid_userId" }, 400, origin);
@@ -101,7 +112,7 @@ export default {
 
     const wsMatch = url.pathname.match(/^\/api\/rooms\/([^/]+)\/ws$/);
     if (wsMatch && request.method === "GET") {
-      const roomId = safeRoomId(wsMatch[1]);
+      const roomId = roomIdFromPath(wsMatch[1]);
       if (!roomId) return json({ error: "invalid_roomId" }, 400, origin);
       if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
         return new Response(null, { status: 426, headers: { upgrade: "websocket" } });
@@ -113,7 +124,7 @@ export default {
 
     const messagesMatch = url.pathname.match(/^\/api\/rooms\/([^/]+)\/messages$/);
     if (messagesMatch && request.method === "GET") {
-      const roomId = safeRoomId(messagesMatch[1]);
+      const roomId = roomIdFromPath(messagesMatch[1]);
       if (!roomId) return json({ error: "invalid_roomId" }, 400, origin);
       const limit = url.searchParams.get("limit") ?? "50";
       return roomStub(env, roomId).fetch(`https://room/messages?limit=${encodeURIComponent(limit)}`);
@@ -121,7 +132,7 @@ export default {
 
     if (url.pathname === "/api/push/register" && request.method === "POST") {
       const input = await body(request);
-      const userId = safeRoomId(text(input.userId) ?? "");
+      const userId = normalizeId(text(input.userId) ?? "");
       const token = text(input.token, 512);
       const platform = input.platform === "android" ? "android" : "web";
       if (!userId || !token) return json({ error: "invalid_payload" }, 400, origin);

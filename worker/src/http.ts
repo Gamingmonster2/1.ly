@@ -25,8 +25,19 @@ export function preflight(origin = "*"): Response {
   return new Response(null, { status: 204, headers: corsHeaders(origin) });
 }
 
-export function safeRoomId(value: string): string | null {
-  const id = value.trim();
-  if (!/^[A-Za-z0-9_-]{3,128}$/.test(id)) return null;
+/** Accept Arabic/Latin letters, digits, @ . _ - and turn spaces into dashes. */
+export function normalizeId(value: string, max = 64): string | null {
+  const id = value
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+  if (id.length < 3 || id.length > max) return null;
+  if (!/^[\p{L}\p{N}@._-]+$/u.test(id)) return null;
   return id;
+}
+
+/** Room IDs are derived from two normalized user IDs, so they need more room. */
+export function safeRoomId(value: string): string | null {
+  return normalizeId(value, 160);
 }

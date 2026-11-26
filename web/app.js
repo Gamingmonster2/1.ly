@@ -4,6 +4,13 @@
 
 const $ = (id) => document.getElementById(id);
 const edge = (window.EDGE_ORIGIN || "http://localhost:8787").replace(/\/$/, "");
+const ID_HINT = "استخدم 3 أحرف على الأقل (عربية أو لاتينية) أو بريدًا إلكترونيًا. تتحول المسافات إلى `-`.";
+
+function normalizeId(value) {
+  const id = value.trim().replace(/\s+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+  if (id.length < 3 || id.length > 64 || !/^[\p{L}\p{N}@._-]+$/u.test(id)) return null;
+  return id;
+}
 
 let socket = null;
 const sentIds = new Set();
@@ -133,9 +140,13 @@ function showChat() {
 $("setup-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   $("setup-error").textContent = "";
-  const userId = $("user-id").value.trim().slice(0, 64);
-  const peerId = $("peer-id").value.trim().slice(0, 64);
-  if (!userId || !peerId || userId === peerId) {
+  const userId = normalizeId($("user-id").value);
+  const peerId = normalizeId($("peer-id").value);
+  if (!userId || !peerId) {
+    $("setup-error").textContent = ID_HINT;
+    return;
+  }
+  if (userId === peerId) {
     $("setup-error").textContent = "أدخل معرّفك ومعرّف طرف مختلف.";
     return;
   }
@@ -149,7 +160,12 @@ $("setup-form").addEventListener("submit", async (event) => {
     localStorage.setItem("1ly.roomId", roomId);
     showChat();
   } catch (error) {
-    $("setup-error").textContent = "فشل إنشاء الغرفة: " + error.message;
+    const hints = {
+      invalid_userId: "معرّفك غير صالح. " + ID_HINT,
+      invalid_peerId: "معرّف الطرف الآخر غير صالح. " + ID_HINT,
+      room_id_too_long: "المعرّفان طويلان جدًا. استخدم معرّفين أقصر.",
+    };
+    $("setup-error").textContent = "فشل إنشاء الغرفة: " + (hints[error.message] || error.message);
   } finally {
     $("connect-btn").disabled = false;
     $("connect-btn").textContent = "افتح المحادثة";
