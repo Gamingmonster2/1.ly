@@ -1,8 +1,10 @@
 # 1.ly — نظام اتصالات مجاني مفتوح المصدر
 
-> **الحالة الحالية:** النسخة الأولى منشورة وتعمل على https://1ly-edge.safealigoog.workers.dev
-> (نص + WebSocket + إيصالات؛ المكالمات والملفات والتشفير طرفًا بطرف في مراحل لاحقة).
-> تفاصيل النشر في [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+> **الحالة الحالية:** النسخة الثانية منشورة وتعمل على https://1ly-edge.safealigoog.workers.dev
+> (نص + WebSocket + إيصالات + حضور + نبزات + PWA قابل للتثبيت + APK للتثبيت الجانبي).
+> المكالمات والملفات والتشفير طرفًا بطرف في مراحل لاحقة.
+> تفاصيل النشر في [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)، والأندرويد في [`docs/ANDROID.md`](docs/ANDROID.md)،
+> والخلفية التاريخية في [`docs/NIMBUZZ.md`](docs/NIMBUZZ.md).
 >
 > **الرخصة:** MPL-2.0 — موجودة في [`LICENSE`](LICENSE). لا تغيّرها دون موافقة صاحب المستودع.
 
@@ -45,7 +47,7 @@ flowchart LR
 | المرحلة | الناتج |
 |---|---|
 | 1 | محادثة نصية 1:1 على الويب (Cloudflare + Firebase Auth/FCM) |
-| 2 | PWA قابل للتثبيت + أول APK عبر TWA |
+| 2 | ✅ PWA قابل للتثبيت + APK موقّع + حضور + نبزات + روابط دعوة |
 | 3 | تجربة مغلقة 20–50 مستخدمًا |
 | 4 | مكالمات صوت/فيديو 1:1 عبر WebRTC + TURN |
 | 5 | صور وملفات على R2 |
@@ -64,9 +66,11 @@ flowchart LR
 
 ```text
 worker/     Cloudflare Worker + Durable Object (TypeScript)
-web/        واجهة PWA (HTML/CSS/JS خالص)
+web/        واجهة PWA (HTML/CSS/JS خالص + أيقونات PNG)
+android/    غلاف WebView موقّع لبناء APK بدون Gradle
+tools/      مولّد الأيقونات (Python بدون حزم خارجية)
 infra/      Synapse + PostgreSQL + Sygnal (Docker Compose)
-docs/       معمارية، قرارات، خطة، تكلفة، تطوير
+docs/       معمارية، قرارات، خطة، تكلفة، تطوير، أندرويد، Nimbuzz
 migrations/ مخطط D1 الأولي
 ```
 
@@ -86,7 +90,11 @@ npx wrangler dev
 
 # النشر: npx wrangler deploy   (راجع docs/DEPLOYMENT.md)
 
-# 3) Synapse (اختياري في المرحلة 6)
+# 3) APK أندرويد (اختياري — يعتمد على الرابط المنشور)
+powershell -ExecutionPolicy Bypass -File ..\android\build-apk.ps1 -Clean
+adb install -r ..\android\build\1ly-v0.2.0.apk
+
+# 4) Synapse (اختياري في المرحلة 6)
 cd infra/matrix
 cp .env.example .env
 # عدّل .env ثم: docker compose up -d

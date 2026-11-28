@@ -35,6 +35,17 @@ Durable Object:
 { "type": "read", "id": "cuid", "by": "...", "ts": 1730000000002 }
 ```
 
+في المرحلة 2 أضفنا إطارات الحضور والنبزة:
+
+```json
+{ "type": "hello", "userId": "سيف" }
+{ "type": "presence:list", "users": ["سيف", "علي"] }
+{ "type": "presence", "userId": "علي", "state": "online" }
+{ "type": "message", "id": "cuid", "sender": "سيف", "body": "أرسلتَ نبزة", "kind": "buzz" }
+```
+
+الحضور حالة مؤقتة تُحفظ في `serializeAttachment` لكل WebSocket؛ النبزة تُخزّن كرسالة عادية بعمود `kind` داخل SQLite الخاص بالغرفة. لا يوجد نظام إشعار خارجي بعد.
+
 الرسائل **ليست** E2EE في المراحل 1–5. تُوسم في الواجهة بـ "TLS فقط".
 
 ## 3) قاعدة البيانات (D1 — المراحل 1–5)

@@ -7,6 +7,7 @@
 - Cloudflare account (للنشر فقط)
 - Docker + Docker Compose (للمرحلة 6 فقط)
 - مشروع Firebase واحد (Auth + FCM فقط)
+- JDK 17+ وAndroid SDK (`platforms/android-35`, `build-tools/35.0.1`) للمرحلة 2 — لا Gradle مطلوب
 
 ## الإعداد المحلي
 
@@ -61,6 +62,15 @@ git status --short
 | qa | `tests/` | الكود الإنتاجي |
 
 كل وكيل يعمل على فرع (branch) منفصل، ثم مراجعة ودمج.
+
+## اختبار المرحلة 2
+
+```bash
+node tools/smoke-phase2.mjs
+# PASS phase2 room=... presence+buzz+read+history+offline
+```
+
+للبناء المحلي للـ APK: `powershell -ExecutionPolicy Bypass -File .\android\build-apk.ps1 -Clean` (راجع `docs/ANDROID.md`).
 
 ## اختبارات مقترحة للمرحلة 1
 

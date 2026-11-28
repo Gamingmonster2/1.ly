@@ -1,6 +1,6 @@
-# النشر الفعلي — المرحلة الأولى
+# النشر الفعلي — المرحلة الثانية
 
-تاريخ النشر: 2026-11-26. الحساب: `safealigoog@gmail.com`.
+تاريخ النشر الأول: 2026-11-26. تحديث المرحلة 2: 2026-11-28. الحساب: `safealigoog@gmail.com`.
 
 ## الروابط الحية
 
@@ -18,8 +18,13 @@
 1. تفويض Cloudflare عبر المتصفح باستخدام OAuth Device Flow (`wrangler login --device`).
 2. إنشاء D1 وتطبيق `migrations/0001_init.sql` عن بُعد (8 استعلامات، 5 جداول).
 3. نشر الـ Worker مع ربط `DB` و`ROOMS` و`ASSETS`.
-4. رفع ملفات `web/` (7 أصول) كـ static assets.
+4. رفع ملفات `web/` كـ static assets (11 ملفًا؛ 7 جديدة في المرحلة 2).
 5. اختبار شامل: إنشاء غرفة، اتصال WebSocket، رسالة، إيصال قراءة.
+6. المرحلة 2: حضور `hello/presence`، نبزات `kind:"buzz"`، إعادة اتصال تلقائية، قائمة محادثات محلية، روابط دعوة، أيقونات PNG، PWA قابل للتثبيت.
+7. بناء APK موقّع `android/build/1ly-v0.2.0.apk` (راجع [`ANDROID.md`](ANDROID.md)).
+8. اختبار مباشر: `node tools/smoke-phase2.mjs` → `PASS ... presence+buzz+read+history+offline`.
+
+آخر Worker Version ID بعد المرحلة 2: `55bc97b4-771f-4ce3-9fa8-6b59eb93acb2`.
 
 ## ملاحظات
 

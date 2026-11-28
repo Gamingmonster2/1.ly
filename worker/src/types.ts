@@ -15,7 +15,15 @@ export interface Env {
 }
 
 export type ClientFrame =
-  | { type: "message"; id?: string; roomId: string; sender: string; body: string }
+  | { type: "hello"; userId: string }
+  | {
+      type: "message";
+      id?: string;
+      roomId: string;
+      sender: string;
+      body: string;
+      kind?: "text" | "buzz";
+    }
   | { type: "read"; id: string; by: string }
   | { type: "ping" };
 
@@ -24,6 +32,7 @@ export interface StoredMessage {
   id: string;
   sender: string;
   body: string;
+  kind: string;
   ts: number;
   read_by: string | null;
 }

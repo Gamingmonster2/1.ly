@@ -1,0 +1,4 @@
+# Local build outputs and signing material — never commit these.
+build/
+keystore/
+*.apk

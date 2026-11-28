@@ -5,10 +5,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0b7a6b" />
-  <meta name="description" content="نظام اتصالات مجاني مفتوح المصدر — المرحلة الأولى" />
+  <meta name="description" content="نظام اتصالات مجاني مفتوح المصدر — محادثات وحضور ونبزات" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="1.ly" />
   <title>1.ly — محادثات</title>
   <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" type="image/png" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -17,7 +22,7 @@
       <img src="icon.svg" alt="" width="32" height="32" />
       <div>
         <strong>1.ly</strong>
-        <small>اتصالات مجانية · نسخة أولية</small>
+        <small>اتصالات مجانية · المرحلة الثانية</small>
       </div>
     </div>
     <span id="edge-status" class="pill pill-muted">جارٍ الفحص…</span>
@@ -26,28 +31,42 @@
   <main>
     <section id="setup" class="card">
       <h1>ابدأ محادثة</h1>
-      <p class="hint">معرّف عربي أو لاتيني (3 أحرف فأكثر) أو بريد إلكتروني. رقم الهاتف وOTP يأتيان لاحقًا.</p>
+      <p class="hint">معرّف عربي أو لاتيني (3 أحرف فأكثر) أو بريد إلكتروني. المسافات تتحول إلى `-`. رقم الهاتف وOTP يأتيان لاحقًا.</p>
       <form id="setup-form">
         <label>
           معرّفك
-          <input id="user-id" name="userId" required maxlength="64" placeholder="مثال: saif" autocomplete="username" />
+          <input id="user-id" name="userId" required maxlength="64" placeholder="مثال: سيف" autocomplete="username" />
         </label>
         <label>
           معرّف الطرف الآخر
-          <input id="peer-id" name="peerId" required maxlength="64" placeholder="مثال: ali" />
+          <input id="peer-id" name="peerId" required maxlength="64" placeholder="مثال: علي" />
         </label>
         <button type="submit" id="connect-btn">افتح المحادثة</button>
       </form>
       <p id="setup-error" class="error" role="alert"></p>
+
+      <div class="contacts-block">
+        <div class="contacts-head">
+          <h2>آخر المحادثات</h2>
+          <button id="clear-contacts" class="link-button" type="button" hidden>مسح القائمة</button>
+        </div>
+        <div id="contacts" class="contacts"></div>
+      </div>
     </section>
 
     <section id="chat" class="card hidden">
       <div class="chat-head">
         <div>
           <strong id="chat-title">محادثة</strong>
-          <small id="chat-sub">متصل</small>
+          <small id="chat-sub">جارٍ الاتصال…</small>
         </div>
-        <span class="pill" title="التشفير الطرف-بطرف يُفعّل في المرحلة 6">TLS فقط — ليس E2EE</span>
+        <span id="security-pill" class="pill" title="التشفير الطرف-بطرف يُفعّل في المرحلة 6">TLS فقط — ليس E2EE</span>
+      </div>
+
+      <div class="chat-actions">
+        <button id="buzz-btn" class="ghost" type="button" title="نبزة تنبيهية للطرف الآخر" aria-label="إرسال نبزة">نبزة</button>
+        <button id="copy-invite" class="ghost" type="button">نسخ رابط الدعوة</button>
+        <button id="new-chat" class="ghost" type="button">محادثة جديدة</button>
       </div>
 
       <div id="messages" class="messages" aria-live="polite"></div>
@@ -60,17 +79,25 @@
     </section>
 
     <section class="card small">
-      <h2>حالة المشروع</h2>
+      <div class="status-head">
+        <h2>حالة المشروع</h2>
+        <button id="install-btn" class="ghost hidden" type="button">ثبّت التطبيق</button>
+      </div>
       <ul class="features">
-        <li class="on">نص وإيصالات</li>
-        <li>مكالمات</li>
-        <li>ملفات</li>
-        <li>تشفير طرف-بطرف</li>
-        <li>فدرالية</li>
+        <li data-feature="text" class="on">نص وإيصالات</li>
+        <li data-feature="presence">حضور</li>
+        <li data-feature="buzz">نبزات</li>
+        <li data-feature="pwa">PWA</li>
+        <li data-feature="calls">مكالمات</li>
+        <li data-feature="files">ملفات</li>
+        <li data-feature="e2ee">تشفير طرف-بطرف</li>
+        <li data-feature="federation">فدرالية</li>
       </ul>
       <button id="notify-btn" type="button" disabled>الإشعارات (بعد إعداد FCM)</button>
     </section>
   </main>
+
+  <div id="toast" class="toast hidden" role="status"></div>
 
   <script src="config.js"></script>
   <script src="app.js" type="module"></script>

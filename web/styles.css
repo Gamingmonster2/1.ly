@@ -137,8 +137,88 @@ button:disabled { background: #a9c4bd; cursor: not-allowed; }
 }
 .features li.on { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 
+button.ghost {
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 7px 12px;
+  font-size: 13px;
+}
+button.ghost:hover { filter: brightness(0.97); }
+button.ghost:disabled { opacity: 0.6; cursor: not-allowed; }
+
+button.link-button {
+  background: transparent;
+  color: var(--muted);
+  padding: 2px 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+button.link-button:hover { color: var(--danger); }
+
+.contacts-block { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+.contacts-head, .status-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.contacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.contacts:empty::after { content: "لا توجد محادثات محفوظة على هذا الجهاز."; color: var(--muted); font-size: 13px; }
+
+.contact {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #f8fbfa;
+  overflow: hidden;
+}
+.contact-main {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 6px 12px;
+  font-size: 13px;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.contact-remove {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 9px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.chat-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.bubble.buzz {
+  background: #fff4d6;
+  border: 1px solid #f0cf7a;
+  font-weight: 700;
+}
+.bubble.buzz.mine { background: #ffedbd; }
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: #fff;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.18);
+  z-index: 10;
+}
+
 @media (max-width: 520px) {
   .topbar { padding: 10px 12px; }
   .card { padding: 14px; }
   .bubble { max-width: 88%; }
+  .chat-head { align-items: flex-start; }
+  .security-pill, #security-pill { font-size: 10px; white-space: normal; text-align: center; }
+  .chat-actions button { flex: 1 1 auto; }
+  .contact-main { max-width: 140px; }
 }

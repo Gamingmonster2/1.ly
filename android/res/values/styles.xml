@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">#0b7a6b</item>
+        <item name="android:colorAccent">#0b7a6b</item>
+        <item name="android:statusBarColor">#0b7a6b</item>
+        <item name="android:navigationBarColor">#0b7a6b</item>
+        <item name="android:windowBackground">#f3f6f5</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>

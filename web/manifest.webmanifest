@@ -1,20 +1,42 @@
 {
   "name": "1.ly — محادثات مجانية",
   "short_name": "1.ly",
-  "description": "نظام اتصالات مجاني مفتوح المصدر — المرحلة الأولى",
+  "description": "نظام اتصالات مجاني مفتوح المصدر — محادثات نصية وحضور ونبزات",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
   "background_color": "#f3f6f5",
   "theme_color": "#0b7a6b",
+  "categories": ["communication", "social"],
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "محادثة جديدة",
+      "short_name": "جديدة",
+      "url": "./?new=1"
     }
   ]
 }

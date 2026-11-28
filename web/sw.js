@@ -2,7 +2,7 @@
    If a copy of the MPL was not distributed with this file, You can obtain one at
    https://mozilla.org/MPL/2.0/. SPDX-License-Identifier: MPL-2.0 */
 
-const CACHE = "1ly-shell-v1";
+const CACHE = "1ly-shell-v2";
 const SHELL = [
   "./",
   "./index.html",
@@ -11,6 +11,9 @@ const SHELL = [
   "./app.js",
   "./manifest.webmanifest",
   "./icon.svg",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/apple-touch-icon.png",
 ];
 
 self.addEventListener("install", (event) => {

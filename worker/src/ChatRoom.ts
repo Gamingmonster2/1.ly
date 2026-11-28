@@ -3,7 +3,7 @@
    https://mozilla.org/MPL/2.0/. SPDX-License-Identifier: MPL-2.0 */
 
 import { DurableObject } from "cloudflare:workers";
-import { corsHeaders, json } from "./http";
+import { corsHeaders, json, normalizeId } from "./http";
 import type { ClientFrame, Env, StoredMessage } from "./types";
 
 /**
@@ -27,11 +27,19 @@ export class ChatRoom extends DurableObject<Env> {
         id       TEXT PRIMARY KEY,
         sender   TEXT NOT NULL,
         body     TEXT NOT NULL,
+        kind     TEXT NOT NULL DEFAULT 'text',
         ts       INTEGER NOT NULL,
         read_by  TEXT
       );
       CREATE INDEX IF NOT EXISTS idx_messages_ts ON messages(ts);
     `);
+
+    // Rooms created during Phase 1 do not have the kind column yet.
+    try {
+      this.sql.exec("ALTER TABLE messages ADD COLUMN kind TEXT NOT NULL DEFAULT 'text'");
+    } catch {
+      // Duplicate-column error means the column is already there.
+    }
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -42,7 +50,7 @@ export class ChatRoom extends DurableObject<Env> {
       const limit = Math.max(1, Math.min(Number.isFinite(rawLimit) ? rawLimit : 50, 100));
       const messages = this.sql
         .exec<StoredMessage>(
-          "SELECT id, sender, body, ts, read_by FROM messages ORDER BY ts DESC LIMIT ?",
+          "SELECT id, sender, body, COALESCE(kind, 'text') AS kind, ts, read_by FROM messages ORDER BY ts DESC LIMIT ?",
           limit,
         )
         .toArray()
@@ -91,6 +99,19 @@ export class ChatRoom extends DurableObject<Env> {
       return;
     }
 
+    if (frame.type === "hello") {
+      const userId = normalizeId(String(frame.userId ?? ""));
+      if (!userId) {
+        ws.send(JSON.stringify({ type: "error", reason: "invalid_userId" }));
+        return;
+      }
+      const attachment = (ws.deserializeAttachment() ?? {}) as Record<string, unknown>;
+      ws.serializeAttachment({ ...attachment, userId });
+      ws.send(JSON.stringify({ type: "presence:list", users: this.onlineUsers(), ts: Date.now() }));
+      this.broadcast({ type: "presence", userId, state: "online", ts: Date.now() });
+      return;
+    }
+
     if (frame.type === "read") {
       const id = String(frame.id ?? "").slice(0, 128);
       const by = String(frame.by ?? "anonymous").slice(0, 128);
@@ -105,7 +126,8 @@ export class ChatRoom extends DurableObject<Env> {
       return;
     }
 
-    const body = String(frame.body ?? "").slice(0, this.maxBytes);
+    const kind = frame.kind === "buzz" ? "buzz" : "text";
+    const body = String(frame.body ?? "").slice(0, kind === "buzz" ? 200 : this.maxBytes);
     if (!body.trim()) return;
 
     const id = String(frame.id ?? crypto.randomUUID()).slice(0, 128);
@@ -113,14 +135,15 @@ export class ChatRoom extends DurableObject<Env> {
     const ts = Date.now();
 
     this.sql.exec(
-      "INSERT OR IGNORE INTO messages (id, sender, body, ts) VALUES (?, ?, ?, ?)",
+      "INSERT OR IGNORE INTO messages (id, sender, body, kind, ts) VALUES (?, ?, ?, ?, ?)",
       id,
       sender,
       body,
+      kind,
       ts,
     );
 
-    this.broadcast({ type: "message", id, roomId: frame.roomId, sender, body, ts });
+    this.broadcast({ type: "message", id, roomId: frame.roomId, sender, body, kind, ts });
   }
 
   async webSocketClose(
@@ -129,6 +152,10 @@ export class ChatRoom extends DurableObject<Env> {
     reason: string,
     _wasClean: boolean,
   ): Promise<void> {
+    const attachment = ws.deserializeAttachment() as { userId?: string } | null;
+    if (attachment?.userId) {
+      this.broadcast({ type: "presence", userId: attachment.userId, state: "offline", ts: Date.now() });
+    }
     try {
       if (code >= 1000 && code < 5000 && ![1004, 1005, 1006, 1015].includes(code)) {
         ws.close(code, reason);
@@ -138,6 +165,15 @@ export class ChatRoom extends DurableObject<Env> {
     } catch {
       // Already closed by the runtime; nothing to do.
     }
+  }
+
+  private onlineUsers(): string[] {
+    const users = new Set<string>();
+    for (const peer of this.ctx.getWebSockets()) {
+      const attachment = peer.deserializeAttachment() as { userId?: string } | null;
+      if (attachment?.userId) users.add(attachment.userId);
+    }
+    return [...users];
   }
 
   private broadcast(payload: Record<string, unknown>): void {
